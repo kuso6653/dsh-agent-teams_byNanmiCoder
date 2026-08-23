@@ -49,6 +49,7 @@ import {
   type MemberRuntimeConfig,
 } from './members.ts'
 import { TERMINAL_TASK_STATUSES, type TeamMember, type TeamState, type TeamTask } from './types.ts'
+import { normalizeRemoteAvatarUrl } from './avatar.ts'
 import { installTeamScheduler } from './scheduler.ts'
 
 /** Resolved plugin config consumed by the tools. */
@@ -232,6 +233,7 @@ export function registerAgentTeamsTools(ctx: Context, config: ToolsConfig): void
     parameters: {
       name: { type: 'string', required: true, description: 'Name for the new team (used as its stable id).' },
       description: { type: 'string', description: 'Team purpose / the goal the team will work on.' },
+      avatar_url: { type: 'string', description: 'Optional HTTP(S) avatar URL for the captain. The activity panel can also upload one later.' },
     },
     output: {
       schema: {
@@ -271,6 +273,7 @@ export function registerAgentTeamsTools(ctx: Context, config: ToolsConfig): void
             id: teamId,
             description: args.description,
             captainSessionId: captain.id,
+            ...args.avatar_url === undefined ? {} : { captainAvatar: normalizeRemoteAvatarUrl(args.avatar_url) },
             createdAt: Date.now(),
             members: [],
             tasks: [],
@@ -298,6 +301,7 @@ export function registerAgentTeamsTools(ctx: Context, config: ToolsConfig): void
       provider: { type: 'string', description: 'Optional LLM provider route. Use only when the user explicitly requests a different provider; requires model.' },
       model: { type: 'string', description: 'Optional model override. Omit for the captain\'s current model (or the configured memberModel default).' },
       reasoning_effort: { type: 'string', description: 'Optional reasoning effort override: one of the target model\'s supported effort ids, or "default" to force its default. When omitted, the captain\'s effort is inherited only for the same provider/model; a changed route uses the target default.' },
+      avatar_url: { type: 'string', description: 'Optional HTTP(S) avatar URL for this member. It takes priority over role artwork.' },
     },
     output: {
       schema: {
@@ -346,6 +350,7 @@ export function registerAgentTeamsTools(ctx: Context, config: ToolsConfig): void
           id: '',
           name: memberName,
           role: args.role,
+          ...args.avatar_url === undefined ? {} : { avatar: normalizeRemoteAvatarUrl(args.avatar_url) },
           provider: selection.provider,
           model: selection.model,
           reasoningEffort: selection.reasoningEffort,
