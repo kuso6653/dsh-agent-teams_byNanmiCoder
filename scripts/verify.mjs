@@ -284,6 +284,23 @@ check(
     && !agentTeamsCardSource.includes('fetch('),
   'the global panel must recover cardless sessions without duplicate card pollers',
 )
+check(
+  'activity panel exposes archive, hide, restore, and purge controls',
+  activityPanelSource.includes("t('team.archive')")
+    && activityPanelSource.includes("t('archive.hide')")
+    && activityPanelSource.includes("t('archive.restore')")
+    && activityPanelSource.includes("t('archive.purge')")
+    && hostSource.includes("path: '/plugins/dsh-agent-teams/team-action'")
+    && hostSource.includes("action === 'archive'")
+    && hostSource.includes("action === 'purge'"),
+)
+check(
+  'historic controls wrap below the summary without horizontal panel overflow',
+  activityPanelSource.includes('className={css.teamSummary}')
+    && activityPanelSource.includes('className={css.teamActionRow}')
+    && activityPanelCss.includes('.teamActions { display: flex; flex-wrap: wrap;')
+    && activityPanelCss.includes('overflow-x: hidden'),
+)
 
 console.log('2/8 pure rules')
 check("sanitizeKey('My Team!') -> 'my-team'", sanitizeKey('My Team!') === 'my-team')
