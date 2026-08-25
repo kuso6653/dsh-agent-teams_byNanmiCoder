@@ -178,7 +178,7 @@ function memberOpenTask(team: TeamState, memberName: string, exceptTaskId?: stri
     && (task.status === 'claimed' || task.status === 'in_progress'))
 }
 
-async function waitForMemberIdle(ctx: Context, member: TeamMember, signal: AbortSignal): Promise<void> {
+export async function waitForMemberIdle(ctx: Context, member: TeamMember, signal: AbortSignal): Promise<void> {
   if (member.id === '') return
   const live = ctx.agents.get(member.id as SessionId)
   if (live === undefined) return
@@ -240,12 +240,13 @@ export function registerAgentTeamsTools(ctx: Context, config: ToolsConfig): void
         properties: {
           team_id: { type: 'string', required: true },
           team_name: { type: 'string', required: true },
+          generation_id: { type: 'string', required: true },
           state_dir: { type: 'string', required: true },
         },
       },
       render: (args, value) => [{
         type: 'text',
-        text: `Team "${value.team_name}" created (id ${value.team_id}) under ${value.state_dir}. You are the captain.`,
+        text: `Team "${value.team_name}" created (id ${value.team_id}, generation ${value.generation_id}) under ${value.state_dir}. You are the captain.`,
       }],
     },
     async execute(args, exec) {
@@ -283,7 +284,7 @@ export function registerAgentTeamsTools(ctx: Context, config: ToolsConfig): void
             name: state.name,
             ...state.description !== undefined ? { description: state.description } : {},
           })
-          return { team_id: state.id, team_name: state.name, state_dir: join(stateRoot, state.id) }
+          return { team_id: state.id, team_name: state.name, generation_id: String(state.createdAt), state_dir: join(stateRoot, state.id) }
         })
       })
     },
